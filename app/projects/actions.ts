@@ -220,7 +220,6 @@ export async function updateProject(
   )
 
   if (updated.length === 0) {
-    // Casou 0 linhas: o projeto não está `active` (foi concluído/arquivado) — read-only.
     return { error: 'Projeto concluído ou arquivado é somente leitura. Reative-o para editar.' }
   }
 

@@ -12,16 +12,13 @@
   --font-google: var(--font-roboto), "Roboto", Arial, sans-serif;
 }
 
-
 @theme {
-  /* Azul das ações primárias e dos focos */
   --color-brand: #1d4ed8;
   --color-brand-hover: #1e40af;
   --color-brand-border: #c7d2fe;
   --color-brand-ring: rgba(29, 78, 216, 0.12);
   --color-brand-tint: #eff6ff;
 
-  /* Escala de cinza dos textos, bordas e fundos */
   --color-ink: #111827;
   --color-ink-soft: #1f2937;
   --color-label: #374151;
@@ -34,7 +31,6 @@
   --color-surface-subtle: #f9fafb;
   --color-canvas: #f3f4f6;
 
-  /* Status e bordas */
   --color-success-bg: #dcfce7;
   --color-success-fg: #166534;
   --color-success-border: #bbf7d0;
@@ -86,7 +82,6 @@ body {
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
 }
 
-/* Feedback enquanto uma ação de form está em andamento */
 button[aria-busy='true'] {
   cursor: progress;
   opacity: 0.7;

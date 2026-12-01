@@ -20,7 +20,6 @@ export default async function ProfilePage({
   const projectId = from ? projectIdOf(from) : null
 
   const { profile, project } = await transaction(async (tx) => {
-    // Leitura com escopo "own" explícito: o WHERE filtra pela própria linha (id = userId).
     const [profile] = await tx
       .select({ name: profiles.name, email: profiles.email })
       .from(profiles)

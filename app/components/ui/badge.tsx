@@ -1,8 +1,5 @@
 import { cx } from './cx'
 
-// Pílula de status. O formato é um só e a cor vem do `tone`. StatusBadge mapeia o status
-// cru (projeto ou membro) para o tom certo, para o chamador não repetir esse de/para.
-
 export type BadgeTone =
   | 'success'
   | 'info'
@@ -42,8 +39,6 @@ export function Badge({
   )
 }
 
-// De/para de status → tom. Cobre estados de projeto (active/completed/archived) e de membro
-// (pending_onboarding/inactive); o rótulo visível continua vindo do chamador (children).
 const statusTone: Record<string, BadgeTone> = {
   active: 'success',
   completed: 'info',

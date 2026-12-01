@@ -253,7 +253,6 @@ export default async function ProjectPage({
   const onboardingPending = memberships.some(
     (m) => m.role === 'evaluator' && m.status === 'pending_onboarding',
   )
-  // Só o Administrador ativo convida avaliadores.
   const isAdmin = memberships.some(
     (m) => m.role === 'administrator' && m.status === 'active',
   )
@@ -330,7 +329,6 @@ export default async function ProjectPage({
 
   return (
     <>
-      {/* Convite pendente: o convidado (ainda não-membro) aceita ou recusa aqui. */}
       {pendingInvitation && !isMember ? (
         <Callout
           className="mt-6"
@@ -356,7 +354,6 @@ export default async function ProjectPage({
         />
       ) : null}
 
-      {/* Onboarding a concluir: já aceitou, falta consentir. */}
       {onboardingPending ? (
         <Callout
           className="mt-6"
@@ -505,7 +502,6 @@ export default async function ProjectPage({
         </>
       ) : null}
 
-      {/* HU-022: um avaliador ativo (não-admin) pode sair voluntariamente. */}
       {canLeave ? (
         <Section
           title="Sair do projeto"

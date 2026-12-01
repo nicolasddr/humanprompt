@@ -12,7 +12,6 @@ export function Avatar({
   className?: string
 }) {
   if (src) {
-    // eslint-disable-next-line @next/next/no-img-element
     return <img src={src} alt="" className={cx(shape, 'object-cover', className)} />
   }
 

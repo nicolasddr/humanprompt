@@ -1,8 +1,3 @@
-// test/helpers.ts — utilidades para os testes de integração (issue #22).
-//
-// Não é um arquivo de teste (não casa `*.int.test.ts`). Reúne o padrão de
-// isolamento por transação-com-rollback e as fixtures da camada de dados,
-// apoiando-se no `tests.create_user` do seed.
 import { and, eq, inArray, sql } from 'drizzle-orm'
 import {
   ownerDb,
@@ -46,11 +41,6 @@ export function supabaseServerMock(auth: AuthState) {
   }
 }
 
-/**
- * Roda `run` dentro de uma transação que é SEMPRE revertida ao final — os
- * predicados recebem essa mesma `tx`, então enxergam as fixtures, e nada suja o
- * banco local.
- */
 export async function inRollbackTx(run: (tx: Transaction) => Promise<void>): Promise<void> {
   try {
     await ownerDb.transaction(async (tx) => {
@@ -62,17 +52,10 @@ export async function inRollbackTx(run: (tx: Transaction) => Promise<void>): Pro
   }
 }
 
-// E-mail único por fixture: como tudo roda sob rollback, colisão seria só entre
-// usuários da MESMA transação — o sufixo aleatório resolve.
 function uniqueEmail(prefix: string): string {
   return `${prefix}-${crypto.randomUUID()}@test.local`
 }
 
-/**
- * Cria um usuário em auth.users + o profile correspondente via `tests.create_user`
- * (do seed). Devolve o id. Passe `email` quando o teste precisar casar um endereço
- * específico (ex.: convite por e-mail).
- */
 export async function createUser(
   tx: DbExecutor,
   name = 'Usuário de Teste',
@@ -84,10 +67,6 @@ export async function createUser(
   return rows[0].id
 }
 
-/**
- * Cria um projeto e materializa `createdBy` como Administrador ativo. O helper insere a
- * linha de admin explicitamente — igual à action createProject.
- */
 export async function createProject(
   tx: DbExecutor,
   createdBy: string,
@@ -104,7 +83,6 @@ export async function createProject(
   return row.id
 }
 
-/** Insere um avaliador ATIVO (satisfaz os CHECKs de consentimento/onboarding). */
 export async function addActiveEvaluator(
   tx: DbExecutor,
   projectId: string,
@@ -138,7 +116,6 @@ export async function addActiveAdmin(
   return row.id
 }
 
-/** Insere um avaliador ainda em `pending_onboarding` (sem consentimento exigido). */
 export async function addPendingMember(
   tx: DbExecutor,
   projectId: string,
@@ -151,7 +128,6 @@ export async function addPendingMember(
   return row.id
 }
 
-/** Muda o status da linha de `role` de `userId` no projeto (ex.: desativar). */
 export async function setMemberStatus(
   tx: DbExecutor,
   projectId: string,
@@ -171,7 +147,6 @@ export async function setMemberStatus(
     )
 }
 
-/** Cria um convite PENDENTE para `inviteeId` no projeto e devolve o id. */
 export async function addPendingInvitation(
   tx: DbExecutor,
   projectId: string,
@@ -191,7 +166,6 @@ export async function addPendingInvitation(
   return row.id
 }
 
-/** Insere uma pergunta de onboarding no projeto e devolve o id. */
 export async function addOnboardingQuestion(
   tx: DbExecutor,
   projectId: string,
@@ -499,7 +473,6 @@ export async function addScore(
   return row.id
 }
 
-/** Marca um vínculo como outlier na rodada; com `removedBy`, a marca já nasce removida. */
 export async function addOutlier(
   tx: DbExecutor,
   roundId: string,
@@ -550,7 +523,6 @@ export async function addConsensusNote(
   return row.id
 }
 
-/** Cria uma notificação para `userId` (não lida) e devolve o id. */
 export async function addNotification(
   tx: DbExecutor,
   userId: string,
@@ -563,7 +535,6 @@ export async function addNotification(
   return row.id
 }
 
-/** Grava a resposta de onboarding de um membro a uma pergunta. */
 export async function addOnboardingResponse(
   tx: DbExecutor,
   projectMemberId: string,
@@ -573,7 +544,6 @@ export async function addOnboardingResponse(
   await tx.insert(onboardingResponses).values({ projectMemberId, questionId, answer })
 }
 
-/** id da linha de membership de `userId` no projeto (ex.: o admin criado pelo trigger). */
 export async function memberId(
   tx: DbExecutor,
   projectId: string,
@@ -587,20 +557,6 @@ export async function memberId(
   return row.id
 }
 
-/**
- * Apaga as fixtures COMMITADAS de um teste. `inRollbackTx` reverte tudo
- * automaticamente, mas uma Server Action abre a própria transação (`transaction`) e
- * COMMITA — logo não dá para testá-la sob rollback. Nesses testes as fixtures são
- * gravadas via `ownerDb` e removidas aqui no fim.
- *
- * `profiles` não tem mais FK para `auth.users` (migration 0001), então apagar o
- * usuário do Auth NÃO cascateia para o schema público: o profile é apagado
- * explicitamente, e é dele que pendem memberships, convites, notificações e
- * solicitações de permissão. Ordem: projetos ANTES dos profiles
- * (projects.created_by é `on delete restrict`), depois super_admins (também
- * `restrict`), depois os profiles e por fim auth.users. Idempotente e tolerante a
- * ids repetidos.
- */
 export async function cleanup(projectIds: string[], userIds: string[]): Promise<void> {
   if (projectIds.length > 0) {
     const roundIds = ownerDb

@@ -1,9 +1,3 @@
-// lib/authz.int.test.ts — testes de integração dos predicados de autorização
-// (issue #22). Provam o COMPORTAMENTO EXTERNO ("quem pode o quê") contra as funções de
-// `lib/authz`.
-//
-// PRÉ-REQUISITO: Supabase LOCAL de pé (`supabase start`), igual ao `npm test`.
-// Rodam sob transação-com-rollback (ver test/helpers.ts): não sujam o banco.
 import { describe, it, expect } from 'vitest'
 import { eq } from 'drizzle-orm'
 import {
@@ -129,9 +123,7 @@ describe('lib/authz — predicados de autorização', () => {
       const adminMember = await memberId(tx, project, admin)
 
       expect(await canAnswerOnboarding(pending, pendingMember, tx)).toBe(true)
-      // admin é 'active', não 'pending_onboarding' → não responde onboarding
       expect(await canAnswerOnboarding(admin, adminMember, tx)).toBe(false)
-      // outro usuário não responde pela linha alheia
       expect(await canAnswerOnboarding(admin, pendingMember, tx)).toBe(false)
     })
   })
@@ -155,13 +147,11 @@ describe('lib/authz — predicados de autorização', () => {
         name: 'Convidado',
       })
 
-      // Case-insensitive (`lower(email)`).
       expect(await findInviteeByEmail(inviter, project, email.toUpperCase(), tx)).toEqual({
         id: invitee,
         name: 'Convidado',
       })
 
-      // E-mail inexistente → null (mesmo com permissão).
       expect(await findInviteeByEmail(inviter, project, 'ninguem@test.local', tx)).toBeNull()
     })
   })
@@ -206,17 +196,12 @@ describe('lib/authz — predicados de autorização', () => {
       const invB = await addPendingInvitation(tx, projectB, invitee, admin)
 
       const rows = await listMyPendingInvitations(invitee, tx)
-      // Traz o nome do projeto e do convidante via join de profiles, escopado a invitee_id.
-      // Ambos criados na mesma transação têm created_at igual (now() é fixo por transação),
-      // então não assertamos ordem entre eles.
       expect(new Set(rows.map((r) => r.invitationId))).toEqual(new Set([invA, invB]))
       expect(rows.map((r) => r.projectName).sort()).toEqual(['Projeto A', 'Projeto B'])
       expect(rows.every((r) => r.inviterName === 'Convidante')).toBe(true)
 
-      // Escopo "own": outro usuário não vê convite alheio.
       expect(await listMyPendingInvitations(other, tx)).toEqual([])
 
-      // Só PENDENTES: recusar um convite o tira da lista.
       await tx
         .update(projectInvitations)
         .set({ status: 'declined' })

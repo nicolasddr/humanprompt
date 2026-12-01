@@ -14,7 +14,6 @@ export function InviteEvaluatorForm({ projectId }: { projectId: string }) {
   const [state, action, pending] = useActionState(inviteEvaluator, initialState)
   const formRef = useRef<HTMLFormElement>(null)
 
-  // Limpa o e-mail após um convite bem-sucedido para facilitar convidar o próximo.
   useEffect(() => {
     if (state && 'ok' in state) formRef.current?.reset()
   }, [state])

@@ -1,11 +1,6 @@
-// Testes do guard do login de desenvolvimento. É a peça de segurança da rota
-// `/dev/login`: se `checkDevLogin()` devolver `ok` num ambiente que não seja o local, a
-// rota passa a emitir sessão sem credencial onde não devia. Daí a cobertura ser sobre os
-// casos que ela precisa RECUSAR.
 import { describe, it, expect, afterEach, vi } from 'vitest'
 import { checkDevLogin } from './session'
 
-/** Ambiente local completo — cada teste estraga um pedaço de propósito. */
 function stubLocalEnv(over: Record<string, string | undefined> = {}) {
   const env: Record<string, string | undefined> = {
     NEXT_PUBLIC_SUPABASE_URL: 'http://127.0.0.1:54321',
@@ -34,8 +29,6 @@ describe('checkDevLogin', () => {
     expect(checkDevLogin().ok).toBe(true)
   })
 
-  // O guard central: é ele que garante que a rota não alcança dados reais mesmo que
-  // vá parar num deploy.
   it('recusa quando o Supabase não é local', () => {
     stubLocalEnv({ NEXT_PUBLIC_SUPABASE_URL: 'https://abcdef.supabase.co' })
     const check = checkDevLogin()
@@ -71,8 +64,6 @@ describe('checkDevLogin', () => {
     expect(checkDevLogin().ok).toBe(false)
   })
 
-  // A conta da rota tem de ser OUTRA que não a do E2E: a rota promove quem loga a
-  // super-admin, e o fixture das specs precisa seguir sendo um usuário comum.
   it('usa uma conta separada da do E2E', () => {
     stubLocalEnv()
     const check = checkDevLogin()
@@ -89,8 +80,6 @@ describe('checkDevLogin', () => {
     expect(check.ok === true && check.config.devEmail).toBe('outro@test.local')
   })
 
-  // A service_role só serve para CRIAR o usuário de teste; sem ela o login ainda
-  // funciona se o usuário já existir.
   it('libera sem service_role, deixando secretKey indefinida', () => {
     stubLocalEnv({ SUPABASE_SECRET_KEY: undefined })
     const check = checkDevLogin()

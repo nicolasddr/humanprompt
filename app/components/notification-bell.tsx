@@ -9,8 +9,6 @@ import { SubmitButton } from './submit-button'
 import { IconButton } from './ui/button'
 import { cx } from './ui/cx'
 
-// Itens já formatados no servidor (texto + data como string) para o sino só
-// cuidar da interação (abrir/fechar) e disparar as ações de marcar como lida.
 export type InboxItem = {
   id: string
   text: string

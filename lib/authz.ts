@@ -1,4 +1,3 @@
-
 import { and, desc, eq, ne, or, sql } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/pg-core'
 import {
@@ -11,14 +10,12 @@ import {
   evaluations,
 } from '@/lib/db'
 
-// Roda a query `limit 1` e devolve se veio alguma linha (equivalente ao `exists`).
 async function any(rows: Promise<unknown[]>): Promise<boolean> {
   return (await rows).length > 0
 }
 
 const ONE = sql<number>`1`
 
-/** Membro ATIVO do projeto (qualquer papel)? */
 export function isMemberOf(
   userId: string,
   projectId: string,
@@ -39,7 +36,6 @@ export function isMemberOf(
   )
 }
 
-/** Tem QUALQUER linha de membership (inclui pending/inactive)? */
 export function isProjectMember(
   userId: string,
   projectId: string,
@@ -54,7 +50,6 @@ export function isProjectMember(
   )
 }
 
-/** Administrador ATIVO do projeto? */
 export function isProjectAdmin(
   userId: string,
   projectId: string,
@@ -123,7 +118,6 @@ export async function countSubmittedEvaluations(
   return row?.total ?? 0
 }
 
-/** Tem convite PENDENTE para o projeto? */
 export function hasPendingInvitation(
   userId: string,
   projectId: string,
@@ -144,10 +138,6 @@ export function hasPendingInvitation(
   )
 }
 
-/**
- * Compartilha algum projeto com `otherUserId`, sendo `userId` membro ATIVO?
- * (self-join de project_members)
- */
 export function sharesProjectWith(
   userId: string,
   otherUserId: string,
@@ -167,10 +157,6 @@ export function sharesProjectWith(
   )
 }
 
-/**
- * Pode VER a resposta de onboarding do membro `memberId`? — o próprio respondente
- * ou o admin do projeto.
- */
 export async function canViewResponse(
   userId: string,
   memberId: string,
@@ -186,10 +172,6 @@ export async function canViewResponse(
   return isProjectAdmin(userId, member.projectId, db)
 }
 
-/**
- * Pode RESPONDER ao onboarding do membro `memberId`? — precisa ser o próprio
- * membro e ainda estar em `pending_onboarding`.
- */
 export function canAnswerOnboarding(
   userId: string,
   memberId: string,
@@ -244,15 +226,6 @@ export function listProjectMembers(
     .where(and(eq(projectMembers.projectId, projectId), scope))
 }
 
-/**
- * Resolve o convidado por e-mail para o fluxo de convite (HU-018). Devolve SÓ
- * `{ id, name }` (nunca o e-mail nem outro dado), ou `null` se não achar.
- *
- * ⚠️ GUARDA ANTI-ENUMERAÇÃO: só resolve o perfil se QUEM convida (`callerId`) é
- * administrador ativo de `projectId`. Sem isso devolve `null` de forma INDISTINGUÍVEL de
- * "e-mail não cadastrado" — quem não pode convidar não consegue sondar se um e-mail
- * existe. Comparação de e-mail case-insensitive (`lower(email)`).
- */
 export async function findInviteeByEmail(
   callerId: string,
   projectId: string,
@@ -276,14 +249,6 @@ export type PendingInvitation = {
   createdAt: string
 }
 
-/**
- * Lista os convites PENDENTES do PRÓPRIO usuário, já com o nome do projeto e de quem
- * convidou.
- *
- * O escopo é EXPLÍCITO (`invitee_id = userId`), então o `left join` que traz o nome de
- * quem convidou não vaza nada de terceiros: só o próprio inbox de convites. Ordena do
- * mais recente ao mais antigo.
- */
 export function listMyPendingInvitations(
   userId: string,
   db: DbExecutor = ownerDb,

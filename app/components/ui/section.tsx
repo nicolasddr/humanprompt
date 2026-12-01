@@ -2,10 +2,6 @@ import { cx } from './cx'
 import { InfoTooltip } from './tooltip'
 import { LearnMore } from './learn-more'
 
-// Bloco de seção: filete no topo + título + dica opcional, usado nas telas de projeto.
-// O conteúdo entra 16px abaixo do cabeçalho, então os filhos não precisam carregar
-// margem própria.
-
 export function Section({
   title,
   hint,

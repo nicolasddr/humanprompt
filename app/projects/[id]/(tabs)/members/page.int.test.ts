@@ -1,12 +1,3 @@
-// app/projects/[id]/(tabs)/members/page.int.test.ts — teste de integração do ESCOPO da página
-// de membros. A lista de membros (HU-025) é de quem já participa ATIVAMENTE: o
-// administrador e o avaliador ativo entram; quem ainda está em onboarding, o convidado
-// pendente e quem não participa esbarram no notFound.
-//
-// Mesmas convenções de app/projects/[id]/page.int.test.ts: Server Component renderizado
-// direto, fixtures gravadas por `ownerDb` e limpas por `cleanup()`.
-//
-// PRÉ-REQUISITO: Supabase LOCAL de pé (`supabase start`), igual ao `npm test`.
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { isValidElement, type ReactElement } from 'react'
 

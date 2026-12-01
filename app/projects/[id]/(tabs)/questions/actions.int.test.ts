@@ -1,9 +1,3 @@
-// app/projects/[id]/(tabs)/questions/actions.int.test.ts — testes de integração das Server
-// Actions de perguntas de onboarding (issue #22): só o admin define/edita/remove
-// perguntas; um avaliador não pode. Provam a checagem de admin EXPLÍCITA na app-layer.
-//
-// Cada action commita via `transaction`: fixtures via `ownerDb`, limpas por `cleanup()`.
-// PRÉ-REQUISITO: Supabase LOCAL de pé (`supabase start`).
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { eq } from 'drizzle-orm'
 

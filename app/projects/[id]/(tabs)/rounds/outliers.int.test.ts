@@ -1,8 +1,3 @@
-// app/projects/[id]/(tabs)/rounds/outliers.int.test.ts — garantias de SCHEMA da tabela
-// `round_outliers` e leituras da marca (issue #65, Parte 1).
-//
-// PRÉ-REQUISITO: Supabase LOCAL de pé (`supabase start`), igual ao `npm test`.
-// Rodam sob transação-com-rollback (ver test/helpers.ts): não sujam o banco.
 import { describe, it, expect } from 'vitest'
 import { and, eq, isNull } from 'drizzle-orm'
 import {

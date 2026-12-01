@@ -1,8 +1,3 @@
-// lib/db/evaluations.int.test.ts — testes de integração das garantias de SCHEMA das
-// tabelas `evaluations` e `scores` (issue #60, Parte 1).
-//
-// PRÉ-REQUISITO: Supabase LOCAL de pé (`supabase start`), igual ao `npm test`.
-// Rodam sob transação-com-rollback (ver test/helpers.ts): não sujam o banco.
 import { describe, it, expect } from 'vitest'
 import { and, eq } from 'drizzle-orm'
 import {

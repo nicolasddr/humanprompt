@@ -2,12 +2,8 @@ import { defineConfig, devices } from '@playwright/test'
 import { config as loadEnv } from 'dotenv'
 import path from 'node:path'
 
-// Carrega o ambiente de teste (Supabase local). Ver .env.test.local.
 loadEnv({ path: path.resolve(__dirname, '.env.test.local') })
 
-// Porta dedicada de teste — evita colidir com o `next dev` normal (:3000) e com o
-// callback OAuth allowlistado em :3000. Os cookies de auth são por host (127.0.0.1),
-// independentes de porta, então isso não afeta a sessão injetada.
 const PORT = 3100
 const BASE_URL = `http://127.0.0.1:${PORT}`
 
@@ -24,9 +20,6 @@ export default defineConfig({
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    // `next dev` na porta de teste, com o ambiente LOCAL injetado. Vars setados aqui
-    // têm precedência sobre o .env.local do app (ver @next/env: só aplica arquivo se
-    // a var NÃO existir no ambiente real) — por isso o app usa o Supabase local.
     command: `npm run dev -- -p ${PORT}`,
     url: BASE_URL,
     reuseExistingServer: !process.env.CI,

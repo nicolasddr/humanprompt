@@ -33,7 +33,6 @@ export function ConsentForm({
       <Form action={action} gap="sm">
         <input type="hidden" name="project_id" value={projectId} />
 
-        {/* Perguntas de onboarding (HU-028/032): todas obrigatórias. */}
         {questions.length > 0 ? (
           <div className="flex flex-col gap-5">
             {questions.map((q, i) => (
@@ -66,7 +65,6 @@ export function ConsentForm({
                         <span>{opt}</span>
                       </Choice>
                     ))}
-                    {/* "Outro": marca o rádio e escreve o próprio texto. */}
                     <Choice
                       type="radio"
                       name={`q_${q.id}`}
@@ -106,8 +104,6 @@ export function ConsentForm({
         </FormActions>
       </Form>
 
-      {/* Abandonar: apaga a linha pendente e devolve o convite para pendente. Form
-          separado para não arrastar a validação/pending do consentimento. */}
       <form action={abandonOnboarding} className="mt-5 border-t border-line pt-4">
         <input type="hidden" name="project_id" value={projectId} />
         <SubmitButton variant="secondary" pendingText="Abandonando…">

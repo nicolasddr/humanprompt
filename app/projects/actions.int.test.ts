@@ -1,17 +1,6 @@
-// app/projects/actions.int.test.ts — testes de integração das Server Actions de
-// projetos (issue #22). Provam o COMPORTAMENTO EXTERNO de autorização (quem pode o quê)
-// através da checagem EXPLÍCITA que as actions fazem na app-layer.
-//
-// Diferente de `lib/authz.int.test.ts`, aqui NÃO dá para usar `inRollbackTx`: cada
-// action abre a própria transação (`transaction`) e COMMITA. Então as fixtures são
-// gravadas via `ownerDb` e removidas por `cleanup()` no fim de cada teste.
-//
-// PRÉ-REQUISITO: Supabase LOCAL de pé (`supabase start`), igual ao `npm test`.
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { and, eq } from 'drizzle-orm'
 
-// Estado do "usuário logado" que o mock de getClaims lê. `vi.hoisted` garante que
-// existe antes do factory do mock (que o vitest içar acima dos imports).
 const auth = vi.hoisted(() => ({ userId: null as string | null }))
 
 vi.mock('@/lib/supabase/server', async () => {
@@ -20,8 +9,6 @@ vi.mock('@/lib/supabase/server', async () => {
 })
 vi.mock('next/cache', () => ({ revalidatePath: () => {} }))
 vi.mock('next/navigation', () => ({
-  // As actions chamam redirect() no sucesso (createProject) — o Next lança uma
-  // exceção de controle; aqui codificamos o destino na mensagem p/ inspecionar.
   redirect: (url: string) => {
     throw new Error(`NEXT_REDIRECT:${url}`)
   },
@@ -126,8 +113,6 @@ describe('app/projects/actions — autorização explícita', () => {
     const newId = redirected.split('/projects/')[1]
     projs.push(newId)
 
-    // A app materializa o criador como admin ativo (insert explícito). EXATAMENTE uma
-    // linha: o insert é idempotente (onConflictDoNothing sobre pm_unique_role).
     const admins = await ownerDb
       .select({ status: projectMembers.status })
       .from(projectMembers)
@@ -173,8 +158,6 @@ describe('app/projects/actions — autorização explícita', () => {
       .from(projects)
       .where(eq(projects.id, project))
     expect(after.name).toBe('Editado')
-    // O UPDATE emite `updated_at = now()` via $onUpdate (schema.ts): fica não-nulo e
-    // avança em relação ao valor pré-edição.
     expect(after.updatedAt).not.toBeNull()
     expect(after.updatedAt).not.toBe(before.updatedAt)
   })
@@ -207,7 +190,6 @@ describe('app/projects/actions — autorização explícita', () => {
     const evaluator = await newUser()
     const outsider = await newUser()
     const project = await newProject(admin)
-    // Convite ANTES de virar membro ativo (não se convida quem já é membro ativo).
     await addPendingInvitation(ownerDb, project, evaluator, admin)
     const memberRow = await addActiveEvaluator(ownerDb, project, evaluator)
 
@@ -281,8 +263,6 @@ describe('app/projects/actions — autorização explícita', () => {
       .where(eq(projectInvitations.projectId, project))
     expect(resolved.inviteeId).toBe(invitee)
 
-    // O convidado já-cadastrado recebe EXATAMENTE uma notificação: a guarda not-exists por
-    // invitation_id mantém o insert idempotente. Payload denormalizado com nome do projeto.
     const notes = await ownerDb
       .select({ type: notifications.type, payload: notifications.payload })
       .from(notifications)
@@ -297,14 +277,9 @@ describe('app/projects/actions — autorização explícita', () => {
     })
   })
 
-  // --- regras de negócio como guarda na app ------------------------------------------
-  // Cada teste prova, através da action real, a regra de negócio na app-layer.
-
-  // Projeto completed/archived é somente leitura p/ nome/descrição.
   it('updateProject: projeto concluído é somente leitura', async () => {
     const admin = await newUser()
     const project = await newProject(admin)
-    // Concluir via fixture direta: o `where status='active'` do UPDATE passa a casar 0 linhas.
     await ownerDb.update(projects).set({ status: 'completed' }).where(eq(projects.id, project))
 
     auth.userId = admin
@@ -318,7 +293,6 @@ describe('app/projects/actions — autorização explícita', () => {
     expect(after.name).toBe('Projeto de Teste')
   })
 
-  // Não convidar quem já é membro ATIVO do projeto.
   it('inviteEvaluator: recusa convidar quem já é membro ativo', async () => {
     const admin = await newUser()
     const evaluator = await newUser('Avaliador Ativo')
@@ -332,7 +306,6 @@ describe('app/projects/actions — autorização explícita', () => {
     auth.userId = admin
     const denied = await inviteEvaluator(null, fd({ project_id: project, email }))
     expect(denied).toEqual({ error: expect.stringContaining('já é membro ativo') })
-    // O pré-check barra ANTES da escrita: nenhum convite é gravado.
     const invites = await ownerDb
       .select({ id: projectInvitations.id })
       .from(projectInvitations)
@@ -340,8 +313,6 @@ describe('app/projects/actions — autorização explícita', () => {
     expect(invites).toHaveLength(0)
   })
 
-  // O avaliador só faz active→inactive na PRÓPRIA linha; não existe caminho de app para
-  // reativar-se (inactive→active).
   it('leaveProject: sai (active→inactive próprio) e não reativa a própria linha depois', async () => {
     const admin = await newUser()
     const evaluator = await newUser()
@@ -362,8 +333,6 @@ describe('app/projects/actions — autorização explícita', () => {
       .where(eq(projectMembers.id, memberRow))
     expect(left.status).toBe('inactive')
 
-    // Chamar de novo (já inactive): o filtro `status='active'` casa 0 linhas → segue inactive.
-    // Nenhuma action oferece inactive→active, então o furo de auto-reativação fica fechado.
     await leaveProject(fd({ project_id: project })).catch(() => {})
     const [still] = await ownerDb
       .select({ status: projectMembers.status })

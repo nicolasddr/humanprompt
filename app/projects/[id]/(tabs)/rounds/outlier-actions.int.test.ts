@@ -1,11 +1,3 @@
-// app/projects/[id]/(tabs)/rounds/outlier-actions.int.test.ts — a porta única da
-// exclusão (issue #65, Parte 2): quem pode marcar, o que a marca exige e o que
-// desmarcar preserva.
-//
-// As actions abrem a própria transação e COMMITAM, então as fixtures vão por `ownerDb`
-// e saem no `cleanup()` — não dá para rodar sob rollback.
-//
-// PRÉ-REQUISITO: Supabase LOCAL de pé (`supabase start`), igual ao `npm test`.
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { asc, eq } from 'drizzle-orm'
 

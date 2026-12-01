@@ -151,8 +151,6 @@ export default async function Dashboard({
               </li>
             ))}
 
-            {/* Convites pendentes: aparecem na listagem para o usuário agir
-                (Aceitar materializa o membro em onboarding; Recusar encerra o convite). */}
             {invitedProjects.map((inv) => (
               <li key={inv.invitationId}>
                 <Card tone="accent" className="flex items-center justify-between gap-3">

@@ -1,12 +1,3 @@
-// app/projects/[id]/(tabs)/settings/page.int.test.ts — teste de integração do ESCOPO da página
-// de configurações do projeto. Ela concentra edição, status e onboarding, então o portão
-// é mais estreito que o da página do projeto: só o Administrador ATIVO entra; para todo o
-// resto (avaliador do projeto inclusive) a página não existe.
-//
-// Mesmas convenções de app/projects/[id]/page.int.test.ts: Server Component renderizado
-// direto, fixtures gravadas por `ownerDb` e limpas por `cleanup()`.
-//
-// PRÉ-REQUISITO: Supabase LOCAL de pé (`supabase start`), igual ao `npm test`.
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { isValidElement, type ReactElement } from 'react'
 

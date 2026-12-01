@@ -1,12 +1,3 @@
-// app/projects/[id]/(tabs)/page.int.test.ts — teste de integração do ESCOPO de visibilidade
-// da página do projeto (issue #22). "Quem não participa não enxerga o projeto": prova a
-// checagem EXPLÍCITA (`canView` → notFound) que a página faz na app-layer.
-//
-// A página é um Server Component: renderizá-la aqui só monta a árvore de elementos
-// (nenhum componente-cliente executa). Cada acesso commita via `transaction`, então as
-// fixtures são gravadas por `ownerDb` e limpas por `cleanup()`.
-//
-// PRÉ-REQUISITO: Supabase LOCAL de pé (`supabase start`), igual ao `npm test`.
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { eq } from 'drizzle-orm'
 import { Fragment, createElement, isValidElement, type ReactElement } from 'react'

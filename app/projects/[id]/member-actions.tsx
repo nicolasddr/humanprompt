@@ -16,8 +16,6 @@ import {
 import { Button } from '@/app/components/ui/button'
 import { ConfirmDialog, DialogLines } from '@/app/components/ui/confirm-dialog'
 
-// HU-021: o Administrador desativa um avaliador (com confirmação). Botão inline na
-// lista de membros; confirma antes de enviar porque a desativação tira o acesso.
 export function DeactivateMemberButton({
   projectId,
   memberUserId,
@@ -52,8 +50,6 @@ export function DeactivateMemberButton({
   )
 }
 
-// HU-022: o Avaliador sai voluntariamente (com confirmação). Confirma antes de enviar
-// porque a saída desativa a própria participação (a fatia 05 impede reativar-se depois).
 export function LeaveProjectButton({ projectId }: { projectId: string }) {
   return (
     <ConfirmDialog

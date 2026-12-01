@@ -1,27 +1,5 @@
--- seed.sql — scaffolding de TESTE da camada de dados.
---
--- Carregado em `supabase start` / `supabase db reset` (LOCAL apenas — seeds nunca são
--- enviados ao Supabase remoto). Fornece o helper que os testes de integração TS
--- (test/helpers.ts, rodados por `npm test` = Vitest) usam para criar usuários.
---
--- Antes do flip da Fase 4 (issue #22) este arquivo também instalava o pgTAP e helpers de
--- personificação (authenticate_as/clear_authentication) para testar a RLS. Com a RLS e o
--- pgTAP removidos, sobra só o essencial.
-
--- Schema isolado para os helpers de teste — não mistura com o schema da aplicação.
 create schema if not exists tests;
 
--- ---------------------------------------------------------------------------
--- tests.create_user(email, name) -> uuid
---   Cria um usuário em auth.users E o profile correspondente. Antes do flip da
---   Fase 4 o profile era materializado pelo trigger handle_new_user; com ele
---   removido, o profile é inserido explicitamente aqui — o equivalente, no seam de
---   teste, ao provisionamento que hoje vive em lib/auth/provision. Devolve o id.
---   Sem `security definer`/`set search_path`: roda como o session user (superusuário);
---   só referencia objetos qualificados (auth.users, public.profiles) e built-ins.
---   Os tokens (confirmation_token, …) vão como '' porque versões do GoTrue os declaram
---   NOT NULL sem default — preenchê-los blinda contra `null value`.
--- ---------------------------------------------------------------------------
 create or replace function tests.create_user(p_email text, p_name text default null)
 returns uuid
 language plpgsql

@@ -6,9 +6,6 @@ import { coerceOptions, type OnboardingQuestion } from '@/app/onboarding/questio
 import { BackLink, PageSubtitle } from '@/app/components/ui/shell'
 import { QuestionManager } from './question-manager'
 
-// HU-026/027 (US 29/30): o Administrador define/edita/remove as perguntas de onboarding
-// do projeto. Só o admin ativo entra aqui — a checagem é explícita na app (`isAdmin`
-// derivado das memberships do usuário); quem não é admin volta para a página do projeto.
 export default async function QuestionsPage({
   params,
 }: {

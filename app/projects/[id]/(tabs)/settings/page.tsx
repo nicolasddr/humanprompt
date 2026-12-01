@@ -40,8 +40,6 @@ export default async function ProjectSettingsPage({
     return { project, isAdmin }
   })
 
-  // Configurar o projeto é exclusivo do Administrador ativo: para qualquer outro
-  // visitante a página não existe.
   if (!project || !isAdmin) notFound()
 
   return (
@@ -60,8 +58,6 @@ export default async function ProjectSettingsPage({
         </ButtonLink>
       </Section>
 
-      {/* HU-014–017: editar nome/descrição e mover o projeto entre
-          ativo / concluído / arquivado. */}
       <ManageProject
         projectId={project.id}
         status={project.status}

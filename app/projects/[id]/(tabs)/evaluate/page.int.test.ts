@@ -296,7 +296,6 @@ describe('app/projects/[id]/evaluate — a tela do avaliador', () => {
     return user
   }
 
-  /** A fila que AQUELE vínculo deve ver, calculada fora da página. */
   async function queueOf(scene: Scene, evaluator: string): Promise<string[]> {
     const member = await memberIdOf(ownerDb, scene.project, evaluator)
     const listed = await listRoundResponses(scene.round)

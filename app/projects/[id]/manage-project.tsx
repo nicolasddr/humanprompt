@@ -40,11 +40,6 @@ type ManageProjectProps = {
   description: string | null
 }
 
-// HU-014/016: formulário de edição de nome/descrição — só renderizado com o projeto
-// `active` (concluído/arquivado é somente leitura). Usa updateProject via useActionState.
-//
-// Os campos ficam travados até o usuário clicar em "Editar", e "Salvar alterações" só sai
-// do estado inerte (azul/clicável) quando o conteúdo difere do que está salvo.
 function EditProjectForm({
   projectId,
   name,
@@ -59,8 +54,6 @@ function EditProjectForm({
   const [saved, setSaved] = useState({ name, description: description ?? '' })
   const [values, setValues] = useState(saved)
 
-  // Depois de um save bem-sucedido o servidor revalida e as props chegam com os valores
-  // novos: esse é o sinal para sair do modo de edição e rebasear a comparação de "sujo".
   if (saved.name !== name || saved.description !== (description ?? '')) {
     const fresh = { name, description: description ?? '' }
     setSaved(fresh)
@@ -135,8 +128,6 @@ function EditProjectForm({
   )
 }
 
-// Botão de transição de status (concluir/arquivar/reativar). Confirma antes de enviar
-// quando a ação torna o projeto somente leitura (concluir/arquivar).
 type StatusConfirmation = {
   title: string
   lines: readonly string[]

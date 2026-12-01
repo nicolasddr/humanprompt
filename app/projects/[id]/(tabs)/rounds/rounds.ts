@@ -112,7 +112,6 @@ export function listRounds(
     .orderBy(asc(rounds.roundNumber))
 }
 
-/** Rodadas com ao menos uma avaliação enviada, da mais recente para a mais antiga. */
 export function listRoundsWithEvaluations(
   projectId: string,
   db: DbExecutor = ownerDb,

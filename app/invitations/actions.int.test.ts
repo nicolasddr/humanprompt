@@ -1,9 +1,3 @@
-// app/invitations/actions.int.test.ts — teste de integração da Server Action de recusa
-// de convite (issue #22). Prova o escopo "own" EXPLÍCITO: só o próprio convidado recusa o
-// seu convite pendente — mesmo passando o id de outro.
-//
-// Cada action commita via `transaction`: fixtures via `ownerDb`, limpas por `cleanup()`.
-// PRÉ-REQUISITO: Supabase LOCAL de pé (`supabase start`).
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { eq } from 'drizzle-orm'
 
@@ -73,12 +67,10 @@ describe('app/invitations/actions — só o convidado recusa o próprio convite'
     const project = await newProject(admin)
     const invitation = await addPendingInvitation(ownerDb, project, invited, admin)
 
-    // Outro usuário tentando recusar o convite do convidado → segue pendente.
     auth.userId = other
     await declineInvitation(fd({ invitation_id: invitation }))
     expect(await statusOf(invitation)).toBe('pending')
 
-    // O próprio convidado recusa.
     auth.userId = invited
     await declineInvitation(fd({ invitation_id: invitation }))
     expect(await statusOf(invitation)).toBe('declined')

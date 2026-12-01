@@ -47,7 +47,6 @@ function selectMarks(db: DbExecutor) {
     .leftJoin(remover, eq(remover.id, roundOutliers.removedBy))
 }
 
-/** Marcas ATIVAS de uma rodada, em ordem de nome do avaliador. */
 export async function loadRoundOutliers(
   roundId: string,
   db: DbExecutor = ownerDb,
@@ -59,7 +58,6 @@ export async function loadRoundOutliers(
     .orderBy(asc(profiles.name))
 }
 
-/** Todas as marcas da rodada, ativas e removidas, da mais recente para a mais antiga. */
 export async function loadOutlierHistory(
   roundId: string,
   db: DbExecutor = ownerDb,
@@ -71,7 +69,6 @@ export async function loadOutlierHistory(
     .orderBy(desc(roundOutliers.markedAt), asc(profiles.name))
 }
 
-/** roundId → vínculos com marca ATIVA, para a lista de rodadas e a série. */
 export async function loadProjectOutliers(
   projectId: string,
   db: DbExecutor = ownerDb,

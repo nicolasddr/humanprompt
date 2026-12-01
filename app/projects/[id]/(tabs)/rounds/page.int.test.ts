@@ -211,8 +211,6 @@ function textOf(node: unknown): string {
   return collectText(node).replace(/\s+/g, ' ').trim()
 }
 
-// O ramo do Avaliador põe texto fora de `children` — a dica da seção é prop —, e é
-// justamente ali que um coeficiente vazaria sem ninguém ver.
 function deepText(node: unknown): string {
   if (typeof node === 'string' || typeof node === 'number') return ` ${node} `
   if (Array.isArray(node)) return node.map(deepText).join('')

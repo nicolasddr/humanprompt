@@ -107,9 +107,6 @@ function findElement(node: unknown, type: unknown): ReactElement | null {
   return null
 }
 
-// Percorre TODAS as props, e não só `children`: o texto desta tela vive também em
-// `summary` (Disclosure) e em `title` (o hover da justificativa e o sentido de cada
-// divergência). `className` e `href` ficam de fora para não poluir os `not.toContain`.
 function deepText(node: unknown): string {
   if (typeof node === 'string' || typeof node === 'number') return ` ${node} `
   if (Array.isArray(node)) return node.map(deepText).join('')
@@ -126,8 +123,6 @@ function textOf(node: unknown): string {
   return deepText(node).replace(/\s+/g, ' ').trim()
 }
 
-// A lista de grupos recebe dados crus por prop, então percorrer a árvore não a lê:
-// é preciso renderizá-la de verdade para ver definição, célula, nota e legenda.
 type ListProps = Parameters<typeof ReviewGroupsList>[0]
 
 function listOf(tree: unknown): ListProps {

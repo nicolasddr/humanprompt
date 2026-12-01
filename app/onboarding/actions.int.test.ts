@@ -1,11 +1,3 @@
-// app/onboarding/actions.int.test.ts — testes de integração das Server Actions de
-// onboarding (issue #22). Provam as checagens EXPLÍCITAS que gateiam o "entrar num
-// projeto" e o "responder o onboarding":
-//   • acceptInvitation exige convite pendente (hasPendingInvitation);
-//   • completeOnboarding só responde pela própria linha pending.
-//
-// Cada action commita via `transaction`: fixtures via `ownerDb`, limpas por `cleanup()`.
-// PRÉ-REQUISITO: Supabase LOCAL de pé (`supabase start`).
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { and, eq } from 'drizzle-orm'
 
@@ -55,8 +47,6 @@ function fd(fields: Record<string, string>): FormData {
   return form
 }
 
-// Executa a action e devolve o destino do redirect (as actions de onboarding sempre
-// redirecionam ao final).
 async function redirectOf(run: () => Promise<unknown>): Promise<string> {
   try {
     await run()
@@ -97,7 +87,6 @@ describe('app/onboarding/actions — entrar/responder com checagem explícita', 
     const project = await newProject(admin)
     await addPendingInvitation(ownerDb, project, invited, admin)
 
-    // Sem convite pendente: nenhuma linha criada, volta à página do projeto.
     auth.userId = outsider
     expect(await redirectOf(() => acceptInvitation(fd({ project_id: project })))).toBe(
       `NEXT_REDIRECT:/projects/${project}`,
@@ -108,7 +97,6 @@ describe('app/onboarding/actions — entrar/responder com checagem explícita', 
       .where(and(eq(projectMembers.projectId, project), eq(projectMembers.userId, outsider)))
     expect(outsiderRows).toHaveLength(0)
 
-    // Convidado: materializa a linha pendente e marca o convite como aceito.
     auth.userId = invited
     expect(await redirectOf(() => acceptInvitation(fd({ project_id: project })))).toBe(
       `NEXT_REDIRECT:/projects/${project}/onboarding`,
@@ -167,7 +155,6 @@ describe('app/onboarding/actions — entrar/responder com checagem explícita', 
     const memberRow = await addActiveEvaluator(ownerDb, project, evaluator)
     const question = await addOnboardingQuestion(ownerDb, project, { text: 'Sua formação?' })
 
-    // Já está `active`: a action trata como concluído e não reinsere respostas.
     auth.userId = evaluator
     await redirectOf(() =>
       completeOnboarding(null, fd({ project_id: project, consent: 'on', [`q_${question}`]: 'nova' })),

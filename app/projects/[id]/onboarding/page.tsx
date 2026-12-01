@@ -8,11 +8,6 @@ import { PageShell, PageTitle, PageSubtitle } from '@/app/components/ui/shell'
 import { AppTopBar } from '@/app/components/app-top-bar'
 import { ConsentForm } from './consent-form'
 
-// HU-028: passo de consentimento do onboarding do avaliador. Só faz sentido quando o
-// usuário tem uma linha de avaliador em pending_onboarding (aceitou o convite mas ainda
-// não consentiu). O acesso é gated EXPLICITAMENTE na app pela própria linha de membership
-// (buscada por userId): se já está active (concluiu) ou não tem linha (não aceitou), volta
-// para a página do projeto. As perguntas só são exibidas ao membro pendente.
 export default async function OnboardingPage({
   params,
 }: {
@@ -40,7 +35,6 @@ export default async function OnboardingPage({
       )
       .limit(1)
 
-    // As perguntas do projeto (oq_select: is_project_member — a linha pendente já conta).
     const questionRows = await tx
       .select({
         id: onboardingQuestions.id,

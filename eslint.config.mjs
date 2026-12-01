@@ -5,19 +5,13 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  // Override default ignores of eslint-config-next.
   globalIgnores([
-    // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // Gerado localmente pelo `supabase start` (Edge Runtime) — não é código do projeto.
     "supabase/.temp/**",
   ]),
-  // Args/vars prefixados com `_` são descartáveis por convenção (ex.: `_prev`/`_formData`
-  // nas Server Actions de useActionState, cuja assinatura exige os parâmetros mesmo quando
-  // a action não os lê).
   {
     rules: {
       "@typescript-eslint/no-unused-vars": [
@@ -28,6 +22,12 @@ const eslintConfig = defineConfig([
           caughtErrorsIgnorePattern: "^_",
         },
       ],
+    },
+  },
+  {
+    files: ["app/components/ui/avatar.tsx"],
+    rules: {
+      "@next/next/no-img-element": "off",
     },
   },
 ]);

@@ -1,11 +1,3 @@
-// app/projects/[id]/(tabs)/rounds/consensus-actions.int.test.ts — a porta única da
-// anotação de consenso (issue #66, Parte 2): quem escreve o quê, onde, e o que apagar
-// um texto significa.
-//
-// As actions abrem a própria transação e COMMITAM, então as fixtures vão por `ownerDb`
-// e saem no `cleanup()` — não dá para rodar sob rollback.
-//
-// PRÉ-REQUISITO: Supabase LOCAL de pé (`supabase start`), igual ao `npm test`.
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { eq } from 'drizzle-orm'
 

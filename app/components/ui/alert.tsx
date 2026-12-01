@@ -1,9 +1,5 @@
 import { cx } from './cx'
 
-// Mensagem em caixa para erro/sucesso/aviso de formulário (.form-error/.form-success/
-// .form-notice). Mantém a acessibilidade que as telas já tinham: erro anuncia como "alert",
-// sucesso como "status"; o `role` pode ser sobrescrito quando o caso pedir.
-
 export type AlertTone = 'error' | 'success' | 'notice' | 'neutral'
 
 const tones: Record<AlertTone, string> = {

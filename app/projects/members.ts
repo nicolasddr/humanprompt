@@ -16,7 +16,7 @@ export type ListedMember = {
   email: string
   roles: string[]
   activeRoles: string[]
-  status: string // status agregado do usuário no projeto
+  status: string
 }
 
 

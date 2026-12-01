@@ -50,7 +50,6 @@ export function MemberList({
             {m.status !== 'active' ? (
               <StatusBadge status={m.status}>{memberStatusLabel(m.status)}</StatusBadge>
             ) : null}
-            {/* HU-029: só o admin, e só para quem é avaliador. */}
             {canManage && m.roles.includes('evaluator') ? (
               <ButtonLink
                 href={`/projects/${projectId}/profile-answers/${m.userId}`}
@@ -78,8 +77,6 @@ export function MemberList({
                 keepsEvaluator={m.activeRoles.includes('evaluator')}
               />
             ) : null}
-            {/* HU-021: o admin desativa um avaliador ativo (não a si mesmo,
-                nem outro administrador). */}
             {canManage &&
             m.roles.includes('evaluator') &&
             !m.roles.includes('administrator') &&

@@ -1,26 +1,13 @@
-// lib/notifications/invitation.ts — emissão da notificação in-platform de convite.
-//
-// ⚠️ SERVER-ONLY. Fonte única do payload denormalizado de 'project_invitation',
-// consumido por app/notifications/labels.ts (chaves snake_case). Emite a notificação
-// tanto no convite direto (quem já tem conta) quanto na resolução por e-mail no 1º login.
 import { eq } from 'drizzle-orm'
 import { type DbExecutor, projects, profiles, notifications } from '@/lib/db'
 
 export type InvitationNotice = {
-  /** id do convite (project_invitations.id). */
   id: string
-  /** destinatário da notificação (o convidado, já com perfil). */
   userId: string
   projectId: string
-  /** quem convidou; nullable (FK set null). */
   invitedBy: string | null
 }
 
-/**
- * Insere UMA notificação de convite para `inv.userId`, denormalizando nome do projeto e
- * de quem convidou. Fonte única do payload de notificação de convite, usada tanto pelo
- * provisionamento no 1º login quanto pela action de convite.
- */
 export async function emitInvitationNotification(
   db: DbExecutor,
   inv: InvitationNotice,

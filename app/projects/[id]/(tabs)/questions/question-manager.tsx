@@ -20,8 +20,6 @@ import { QUESTION_OPTION_MAX, QUESTION_OPTIONS_COUNT_MAX, QUESTION_TEXT_MAX } fr
 
 const initialState: QuestionState = null
 
-// Campos compartilhados pelos forms de adicionar e editar. Mantém o textarea de opções
-// visível apenas quando o tipo é múltipla escolha (estado local por form).
 function QuestionFields({
   defaultText,
   defaultType,
@@ -77,8 +75,6 @@ function QuestionFields({
 
 function AddQuestionForm({ projectId }: { projectId: string }) {
   const [state, action, pending] = useActionState(addQuestion, initialState)
-  // Cada sucesso traz um nonce novo → remonta os campos (limpa texto/opções e volta o
-  // tipo a "aberta") sem um efeito que chame setState.
   const fieldsKey = state && 'ok' in state ? state.nonce : 'idle'
 
   return (
@@ -124,14 +120,11 @@ function EditQuestionForm({
         ) : null}
       </Form>
 
-      {/* O submit fica fora do <form> (via `form={formId}`) para dividir a mesma linha
-          com o Remover, que precisa do seu próprio <form> — forms não aninham. */}
       <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3">
         <Button form={formId} type="submit" loading={pending} loadingText="Salvando…">
           Salvar alterações
         </Button>
 
-        {/* Remover cascateia as respostas — confirma antes de enviar. */}
         <ConfirmDialog
           trigger={(open) => (
             <Button variant="danger" onClick={open}>

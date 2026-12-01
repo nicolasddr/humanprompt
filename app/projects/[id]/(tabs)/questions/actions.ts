@@ -8,15 +8,10 @@ import { isProjectAdmin } from '@/lib/authz'
 import { parseOptionsInput, type OnboardingQuestionType } from '@/app/onboarding/questions'
 import { QUESTION_OPTIONS_COUNT_MAX, QUESTION_OPTION_MAX, QUESTION_TEXT_MAX } from '@/lib/limits'
 
-// `nonce` muda a cada sucesso: o form de adicionar o usa como `key` para remontar os
-// campos (limpar) sem precisar de um efeito que chame setState.
 export type QuestionState = { error: string } | { ok: true; nonce: number } | null
 
 const QUESTION_TYPES: readonly string[] = ['open', 'multiple_choice']
 
-// Valida/normaliza os campos comuns do formulário de pergunta (adicionar e editar).
-// Devolve os dados prontos para persistir, ou uma mensagem de erro amigável. A checagem
-// de admin explícita (isProjectAdmin) é o gate de verdade; isto é só usabilidade.
 function parseQuestionForm(
   formData: FormData,
 ):
@@ -48,10 +43,6 @@ function parseQuestionForm(
   return { text, type, options }
 }
 
-// HU-026 (US 29): o administrador define uma pergunta de onboarding (aberta ou de
-// múltipla escolha com "Outro"). A permissão de admin é checada EXPLICITAMENTE
-// (isProjectAdmin) antes do INSERT. O order_index é o próximo na sequência do projeto (sem
-// unique — inserções concorrentes só podem empatar a ordem, nunca falhar).
 export async function addQuestion(
   _prev: QuestionState,
   formData: FormData,
@@ -93,9 +84,6 @@ export async function addQuestion(
   return { ok: true, nonce: Date.now() }
 }
 
-// HU-027 (US 30): editar mantém as respostas — só atualiza o texto/tipo/opções da
-// pergunta; onboarding_responses não é tocado (as respostas antigas passam a ser
-// exibidas com o texto novo). Admin checado EXPLICITAMENTE (isProjectAdmin).
 export async function updateQuestion(
   _prev: QuestionState,
   formData: FormData,
@@ -136,9 +124,6 @@ export async function updateQuestion(
   return { ok: true, nonce: Date.now() }
 }
 
-// HU-027 (US 30): remover cascateia as respostas daquela pergunta (FK
-// onboarding_responses.question_id ON DELETE CASCADE). Admin checado EXPLICITAMENTE
-// (isProjectAdmin). Ação simples (sem estado): o form client confirma antes de enviar.
 export async function removeQuestion(formData: FormData): Promise<void> {
   const userId = await requireUserId()
 

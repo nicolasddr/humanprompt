@@ -1,12 +1,3 @@
-// app/projects/[id]/(tabs)/profile-answers/[userId]/page.int.test.ts — teste de integração do
-// ESCOPO da página de respostas do questionário de perfil (issue #22). "Quem não pode ver,
-// não vê": só o admin do projeto enxerga as respostas de um avaliador — os demais são
-// redirecionados.
-// Prova a checagem EXPLÍCITA (`isAdmin`) na app-layer.
-//
-// A página é um Server Component: renderizá-la só monta a árvore. Acessos commitam via
-// `transaction`: fixtures via `ownerDb`, limpas por `cleanup()`.
-// PRÉ-REQUISITO: Supabase LOCAL de pé (`supabase start`).
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { isValidElement, type ReactElement } from 'react'
 
@@ -92,11 +83,9 @@ describe('app/projects/[id]/profile-answers/[userId] — só o admin vê as resp
     const question = await addOnboardingQuestion(ownerDb, project, { text: 'Sua formação?' })
     await addOnboardingResponse(ownerDb, memberRow, question, 'Ciência da Computação')
 
-    // Um avaliador (não-admin) tentando ver as respostas do alvo → redirecionado.
     auth.userId = other
     await expect(render(project, evaluator)).rejects.toThrow(`NEXT_REDIRECT:/projects/${project}`)
 
-    // O admin do projeto vê a página das respostas do avaliador.
     auth.userId = admin
     await expect(render(project, evaluator)).resolves.toBeTruthy()
   })

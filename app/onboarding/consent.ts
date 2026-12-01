@@ -1,7 +1,3 @@
-// Termo de consentimento (LGPD) do onboarding do avaliador (HU-028). É gravado por
-// extenso em project_members.consent_text_snapshot no momento da conclusão, para
-// provar QUAL versão o avaliador aceitou. Versione com cuidado: mudar este texto muda
-// o que consentimentos FUTUROS registram — os antigos preservam o snapshot antigo.
 export const CONSENT_VERSION = '2026-07-01'
 
 export const CONSENT_TEXT =
